@@ -52,25 +52,20 @@ def read_business_context(context):
 
 
 #tool 4 getting the cloud policies
-def get_cloud_policy(topic):
-    policy_path = (
-        Path(__file__).parent / "data" / "policies.json"
-    )
-
+def get_cloud_policy(query):
+    policy_path = Path(__file__).parent / "data" / "policies.json"
     with open(policy_path, "r", encoding="utf-8") as file:
-        policies = json.load(file)
-
-    matching_policies = []
-
-    for policy in policies:
-        if policy["topic"].lower() == topic.lower():
-            matching_policies.append(policy)
-
-    return matching_policies
+        policies = json.load(file)["policies"]
+    q = query.lower()
+    return [
+        p for p in policies
+        if q in f'{p["policy_id"]} {p["topic"]} {p["resource_type"]}'.lower()
+    ]
 
 
 #tool 5 validating the config attribute
-def validate_configuration(terraform_code, resource_id, attribute, operator, expected_value):
+def validate_configuration(terraform_code, resource_id, attribute, operator,
+                           expected_value, default_if_missing=None):
     resource = inspect_resource(terraform_code, resource_id)
 
     if "error" in resource:
@@ -78,13 +73,15 @@ def validate_configuration(terraform_code, resource_id, attribute, operator, exp
 
     attributes = resource["attributes"]
 
-    if attribute not in attributes:
+    if attribute in attributes:
+        actual_value = attributes[attribute]
+    elif default_if_missing is not None:
+        actual_value = default_if_missing
+    else:
         return {
             "result": "UNKNOWN",
             "reason": "Attribute not found"
         }
-
-    actual_value = attributes[attribute]
 
     if type(actual_value) not in (bool, int, float, str):
         return {
@@ -92,10 +89,10 @@ def validate_configuration(terraform_code, resource_id, attribute, operator, exp
             "reason": "Unsupported attribute value"
         }
 
-    same_type = type(actual_value) == type (expected_value)
+    same_type = type(actual_value) == type(expected_value)
 
     numeric = (
-        type(actual_value) in (int, float) and type (expected_value) in (int, float)
+        type(actual_value) in (int, float) and type(expected_value) in (int, float)
     )
 
     if not same_type and not numeric:
@@ -107,7 +104,7 @@ def validate_configuration(terraform_code, resource_id, attribute, operator, exp
     if operator == "==":
         passed = actual_value == expected_value
 
-    elif operator == "!":
+    elif operator == "!=":
         passed = actual_value != expected_value
 
     elif operator == ">=" and numeric:
@@ -128,5 +125,6 @@ def validate_configuration(terraform_code, resource_id, attribute, operator, exp
         "actual_value": actual_value,
         "expected_value": expected_value,
         "operator": operator,
+        "used_default": attribute not in attributes,
         "result": "PASS" if passed else "FAIL"
     }
