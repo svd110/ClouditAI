@@ -17,11 +17,15 @@ Terraform files in `terraform/` come from public GitHub repositories. Business c
 
 | Context | Repository | Basis |
 |---|---|---|
-| ctx_01.md | km-api-deployment | README (production workspace, paid subscriptions, unrecoverable user uploads, private database). The requirement that uploads are private to each user is constructed by the team. |
+| ctx_01.md | km-api-deployment | README (production workspace, paid subscriptions, unrecoverable user uploads, private database; the README's migration section identifies aws_s3_bucket.static as the bucket storing user uploads). The requirement that uploads are private to each user is constructed by the team. Revised after the pilot run to state which bucket holds which data. |
 | ctx_02.md | km-api-deployment | README (staging workspace used before promotion to production) |
 | ctx_03.md | aws-terraform-bootstrap | README ("hello world" app built to learn Terraform on AWS) |
 | ctx_04.md | terraform-aws | Constructed production scenario for a WordPress site; the source README describes a tutorial deployment |
 | ctx_05.md | ecommerce-aws-devops | README (production e-commerce platform, 99.9% availability target) |
 | ctx_06.md | ecommerce-aws-devops | Repository's dev environment folder |
+
+## Pilot run
+
+A pilot run on GPT-6 Luna revealed one ambiguous context (ctx_01 did not say which bucket held user uploads) and two local file errors (ctx_05.md missing and ctx_06.md containing the wrong text). These were corrected before the final experiment. Pilot results are kept in `results/` for reference.
 
 Repositories marked "None stated" include no license file. They are used here for non-commercial academic research with attribution.
