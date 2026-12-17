@@ -1,4 +1,6 @@
 import hcl2
+import json
+from pathlib import Path
 
 def parse_terraform(terraform_code):
     config = hcl2.loads(terraform_code)
@@ -33,4 +35,98 @@ def inspect_resource(terraform_code, resource_id):
         "resource": resource_id,
         "type": resource["type"],
         "attributes": resource["properties"]
+    }
+
+
+#tool 3 retreiving the business requirements
+def read_business_context(context):
+    if not context or not context.strip():
+        return {
+            "available": False,
+            "message": "No business context provided"
+        }
+    return {
+        "available": True,
+        "context": context
+    }
+
+
+#tool 4 getting the cloud policies
+def get_cloud_policy(topic):
+    policy_path = (
+        Path(__file__).parent / "data" / "policies.json"
+    )
+
+    with open(policy_path, "r", encoding="utf-8") as file:
+        policies = json.load(file)
+
+    matching_policies = []
+
+    for policy in policies:
+        if policy["topic"].lower() == topic.lower():
+            matching_policies.append(policy)
+
+    return matching_policies
+
+
+#tool 5 validating the config attribute
+def validate_configuration(terraform_code, resource_id, attribute, operator, expected_value):
+    resource = inspect_resource(terraform_code, resource_id)
+
+    if "error" in resource:
+        return resource
+
+    attributes = resource["attributes"]
+
+    if attribute not in attributes:
+        return {
+            "result": "UNKNOWN",
+            "reason": "Attribute not found"
+        }
+
+    actual_value = attributes[attribute]
+
+    if type(actual_value) not in (bool, int, float, str):
+        return {
+            "result": "UNKNOWN",
+            "reason": "Unsupported attribute value"
+        }
+
+    same_type = type(actual_value) == type (expected_value)
+
+    numeric = (
+        type(actual_value) in (int, float) and type (expected_value) in (int, float)
+    )
+
+    if not same_type and not numeric:
+        return {
+            "result": "UNKNOWN",
+            "reason": "Incompatible value types"
+        }
+
+    if operator == "==":
+        passed = actual_value == expected_value
+
+    elif operator == "!":
+        passed = actual_value != expected_value
+
+    elif operator == ">=" and numeric:
+        passed = actual_value >= expected_value
+
+    elif operator == "<=" and numeric:
+        passed = actual_value <= expected_value
+
+    else:
+        return {
+            "result": "UNKNOWN",
+            "reason": "Unsupported comparison"
+        }
+
+    return {
+        "resource": resource_id,
+        "attribute": attribute,
+        "actual_value": actual_value,
+        "expected_value": expected_value,
+        "operator": operator,
+        "result": "PASS" if passed else "FAIL"
     }
