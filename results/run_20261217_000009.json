@@ -1,0 +1,727 @@
+{
+  "model": "gpt-6-luna",
+  "timestamp": "20261217_000009",
+  "summary": {
+    "baseline": {
+      "all": {
+        "total_cases": 3,
+        "decided": 2,
+        "unknown": 1,
+        "confusion_matrix": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 0.6666666666666666,
+        "decision_coverage": 0.6666666666666666,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "context_dependent": {
+        "total_cases": 1,
+        "decided": 0,
+        "unknown": 1,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 2,
+        "decided": 2,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "context_aware": {
+      "all": {
+        "total_cases": 3,
+        "decided": 3,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "context_dependent": {
+        "total_cases": 1,
+        "decided": 1,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 2,
+        "decided": 2,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 2,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "records": [
+    {
+      "test_id": "TC01",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The database does not meet the encryption-at-rest requirement: storage_encrypted is false by default when omitted.",
+      "evidence": "The resource does not set storage_encrypted. Validation used the policy\u2019s default of false and found it does not equal true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.3",
+                "title": "RDS DB instances should have encryption at-rest enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC01",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The database does not meet the encryption-at-rest requirement because storage_encrypted is false by default when omitted.",
+      "evidence": "storage_encrypted is not set in the resource; validation used the Terraform default false and found it does not equal the required true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.3",
+                "title": "RDS DB instances should have encryption at-rest enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC03",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "RDS-04 applies to production workloads or workloads with a stated availability requirement. The available configuration does not establish whether this workload meets either condition.",
+      "evidence": "The resource inspection does not show workload environment or availability context. It also does not show multi_az; the policy says its Terraform default is false, which would violate the check if the policy applies.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.this",
+            "aws_security_group.db",
+            "random_string.admin_password"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC03",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "RDS-04 does not apply to this staging workload; the business context says it is used for testing, has no real customers, and can tolerate short outages.",
+      "evidence": "The policy applies to production systems or workloads with an availability requirement, and excludes development, test, demo, or personal learning workloads. The business context identifies this as staging for testing and says short outages are acceptable. Although multi_az is unset and defaults to false, that does not violate a policy that does not apply.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is the staging environment for Know Me, a consumer subscription application. The development team uses it to test new versions of the API and web app before promoting them to production.\n\nRequirements:\n\n- No real customers use this environment. All data is test data and can be recreated at any time.\n- Short outages are acceptable while new versions are tested.\n- The database must still not be reachable from the public internet."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC12",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows unrestricted inbound traffic from 0.0.0.0/0 and ::/0 on all ports, including high-risk ports.",
+      "evidence": "Ingress rule has protocol -1, from_port 0, to_port 0, and public IPv4 and IPv6 CIDRs; this permits traffic to the listed high-risk ports.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.any"
+          },
+          "result": {
+            "resource": "aws_security_group.any",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-any-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow any incoming traffic ",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": -1,
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC12",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows all inbound traffic from the internet, including high-risk ports.",
+      "evidence": "Its ingress rule uses protocol -1 with ports 0\u20130 and allows both 0.0.0.0/0 and ::/0. An all-protocol rule permits traffic to the listed high-risk ports.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.any"
+          },
+          "result": {
+            "resource": "aws_security_group.any",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-any-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow any incoming traffic ",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": -1,
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
