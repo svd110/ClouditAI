@@ -1,1 +1,14 @@
-[]
+[
+    {
+        "id": "REL-001",
+        "topic": "backup",
+        "resource_type": "aws_db_instance",
+        "description": "Backup retention should satisfy the application's recovery requirements."
+    },
+    {
+        "id": "REL-002",
+        "topic": "availability",
+        "resource_type": "aws_db_instance",
+        "description": "Database redundancy should satisfy the application's availability requirements."
+    }
+]
