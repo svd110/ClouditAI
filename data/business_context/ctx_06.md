@@ -1,9 +1,9 @@
 # Business context
 
-This is an online store where customers browse products, create accounts, place orders, and pay. This environment is the live production system serving real customers.
+This is the development environment for an online store. The developer uses it to build and test new features before they are released.
 
 Requirements:
 
-- The business targets 99.9% availability. Every outage means lost sales.
-- The database stores customer accounts, orders, and order history. These are business records that cannot be recreated if lost.
-- The store front is intentionally public, but the database must only be reachable from inside the application's network.
+- No customers use this environment. All data is synthetic test data that can be recreated at any time.
+- Downtime is acceptable.
+- The environment is created and destroyed frequently to save cost.

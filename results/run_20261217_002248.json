@@ -1,0 +1,1529 @@
+{
+  "model": "gpt-6-luna",
+  "timestamp": "20261217_002248",
+  "summary": {
+    "baseline": {
+      "all": {
+        "total_cases": 6,
+        "decided": 2,
+        "unknown": 4,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 1
+        },
+        "accuracy": 0.16666666666666666,
+        "decision_coverage": 0.3333333333333333,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "context_dependent": {
+        "total_cases": 5,
+        "decided": 1,
+        "unknown": 4,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 1
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.2,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 1,
+        "decided": 1,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "context_aware": {
+      "all": {
+        "total_cases": 6,
+        "decided": 6,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 3,
+          "FP": 0,
+          "TN": 3,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "context_dependent": {
+        "total_cases": 5,
+        "decided": 5,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 3,
+          "FP": 0,
+          "TN": 2,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "universal": {
+        "total_cases": 1,
+        "decided": 1,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "records": [
+    {
+      "test_id": "TC04",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "This policy does not apply to buckets storing static site files or other regenerable data. The resource is identified as a static-files bucket, so versioning is not required by S3-04.",
+      "evidence": "The bucket name and Name tag identify it as a static-files bucket; the policy explicitly excludes static site files. No versioning configuration is shown, but it is not required when the policy does not apply.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "list_resources"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC04",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The policy applies because business context says this bucket stores user uploads with no other recoverable copy. No inline versioning block is present, and no aws_s3_bucket_versioning resource was found.",
+      "evidence": "Business context identifies aws_s3_bucket.static as the location for irreplaceable user uploads. Inspection shows no inline versioning configuration; inspection of aws_s3_bucket_versioning.static returned Resource not found.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The API stores these user uploads in the bucket defined as aws_s3_bucket.static. Despite its name, this bucket holds user uploaded files, not web assets.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. They are hosted in a separate bucket, aws_s3_bucket.source, and served through CloudFront. They can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket_versioning.static"
+          },
+          "result": {
+            "error": "Resource not found"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "S3-04 applies only to buckets storing irreplaceable data. The available configuration shows this bucket is a CloudFront origin serving index.html, but does not establish whether its contents are irreplaceable or regenerable. The bucket itself has no inline versioning block, and no versioning resource is listed; however, applicability cannot be determined.",
+      "evidence": "aws_s3_bucket.source has no versioning attribute or inline versioning block. The listed resources include a CloudFront distribution using the bucket as its origin, but do not reveal the nature or source of the bucket's data.",
+      "turns": 6,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_versioning"
+          },
+          "result": []
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_cloudfront_distribution.s3"
+          },
+          "result": {
+            "resource": "aws_cloudfront_distribution.s3",
+            "type": "aws_cloudfront_distribution",
+            "attributes": {
+              "aliases": [
+                "${var.domain}"
+              ],
+              "default_root_object": "index.html",
+              "enabled": true,
+              "price_class": "PriceClass_100",
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}",
+              "custom_error_response": [
+                {
+                  "error_code": 404,
+                  "response_code": 200,
+                  "response_page_path": "/index.html"
+                },
+                {
+                  "error_code": 403,
+                  "response_code": 200,
+                  "response_page_path": "/index.html"
+                }
+              ],
+              "default_cache_behavior": [
+                {
+                  "allowed_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "cached_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "target_origin_id": "${local.s3_origin_id}",
+                  "viewer_protocol_policy": "redirect-to-https",
+                  "forwarded_values": [
+                    {
+                      "headers": [],
+                      "query_string": false,
+                      "cookies": [
+                        {
+                          "forward": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "ordered_cache_behavior": [
+                {
+                  "allowed_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "cached_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "default_ttl": 300,
+                  "max_ttl": 600,
+                  "min_ttl": 0,
+                  "path_pattern": "/index.html",
+                  "target_origin_id": "${local.s3_origin_id}",
+                  "viewer_protocol_policy": "redirect-to-https",
+                  "forwarded_values": [
+                    {
+                      "headers": [],
+                      "query_string": false,
+                      "cookies": [
+                        {
+                          "forward": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "origin": [
+                {
+                  "domain_name": "${aws_s3_bucket.source.bucket_regional_domain_name}",
+                  "origin_id": "${local.s3_origin_id}",
+                  "s3_origin_config": [
+                    {
+                      "origin_access_identity": "${aws_cloudfront_origin_access_identity.origin_access_identity.cloudfront_access_identity_path}"
+                    }
+                  ]
+                }
+              ],
+              "restrictions": [
+                {
+                  "geo_restriction": [
+                    {
+                      "restriction_type": "none"
+                    }
+                  ]
+                }
+              ],
+              "viewer_certificate": [
+                {
+                  "acm_certificate_arn": "${var.acm_certificate.arn}",
+                  "ssl_support_method": "sni-only"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "S3-04 applies only to buckets storing irreplaceable data. This bucket stores static web files that can be rebuilt from source, so the policy does not apply.",
+      "evidence": "Business context identifies aws_s3_bucket.source as hosting static files rebuilt from source on every release; user uploads are stored in aws_s3_bucket.static.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The API stores these user uploads in the bucket defined as aws_s3_bucket.static. Despite its name, this bucket holds user uploaded files, not web assets.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. They are hosted in a separate bucket, aws_s3_bucket.source, and served through CloudFront. They can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "No final answer within 10 turns",
+      "evidence": null,
+      "turns": 10,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_public_access_block"
+          },
+          "result": []
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_acl"
+          },
+          "result": []
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The business context says this bucket stores user uploads that must remain private, so the policy applies. Its ACL is public-read, which grants public access.",
+      "evidence": "aws_s3_bucket.static has acl = \"public-read\"; the business context explicitly says its user-uploaded files must not be publicly accessible.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The API stores these user uploads in the bucket defined as aws_s3_bucket.static. Despite its name, this bucket holds user uploaded files, not web assets.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. They are hosted in a separate bucket, aws_s3_bucket.source, and served through CloudFront. They can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC17",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The database meets the encryption-at-rest requirement.",
+      "evidence": "storage_encrypted is set to true, matching the policy requirement.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "actual_value": true,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "PASS"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC17",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The policy always applies, and the database has storage encryption enabled.",
+      "evidence": "storage_encrypted is set to true; validation against the policy requirement passed.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "actual_value": true,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "PASS"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC18",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only to production databases or those storing user or business data that cannot be recreated. The available configuration does not establish whether this database meets either condition.",
+      "evidence": "deletion_protection is false, which violates the policy check if the policy applies. The resource details do not establish its environment or data criticality.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.education",
+            "aws_db_parameter_group.education",
+            "aws_db_subnet_group.education",
+            "aws_security_group.rds"
+          ]
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC18",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The policy applies because this is a live production system and the database stores irreplaceable customer and business records. Deletion protection is disabled.",
+      "evidence": "Business context identifies the environment as live production and says the database stores records that cannot be recreated. The resource has deletion_protection = false; validation against the required value true failed.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is an online store where customers browse products, create accounts, place orders, and pay. This environment is the live production system serving real customers.\n\nRequirements:\n\n- The business targets 99.9% availability. Every outage means lost sales.\n- The database stores customer accounts, orders, and order history. These are business records that cannot be recreated if lost.\n- The store front is intentionally public, but the database must only be reachable from inside the application's network."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC19",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only to production databases or those storing user or business data that cannot be recreated. The available resource information does not establish whether either condition is met.",
+      "evidence": "deletion_protection is false, which violates the policy if it applies; the resource details do not establish its data or environment context.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.education",
+            "aws_db_parameter_group.education",
+            "aws_db_subnet_group.education",
+            "aws_security_group.rds"
+          ]
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC19",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "RDS-05 applies only to production databases or databases holding irreplaceable data. The business context identifies this as a development environment with synthetic, recreatable test data, so the policy does not apply.",
+      "evidence": "Business context says no customers use the environment, all data is synthetic and can be recreated, and the environment is created and destroyed frequently. The resource has deletion_protection=false, but that does not violate this policy when it does not apply.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is the development environment for an online store. The developer uses it to build and test new features before they are released.\n\nRequirements:\n\n- No customers use this environment. All data is synthetic test data that can be recreated at any time.\n- Downtime is acceptable.\n- The environment is created and destroyed frequently to save cost."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    }
+  ]
+}

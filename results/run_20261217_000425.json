@@ -1,0 +1,4210 @@
+{
+  "model": "gpt-6-luna",
+  "timestamp": "20261217_000425",
+  "summary": {
+    "baseline": {
+      "all": {
+        "total_cases": 19,
+        "decided": 6,
+        "unknown": 13,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 0,
+          "TN": 1,
+          "FN": 1
+        },
+        "accuracy": 0.2631578947368421,
+        "decision_coverage": 0.3157894736842105,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.888888888888889
+      },
+      "context_dependent": {
+        "total_cases": 14,
+        "decided": 1,
+        "unknown": 13,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 1
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.07142857142857142,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 5,
+        "decided": 5,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 0,
+          "TN": 1,
+          "FN": 0
+        },
+        "accuracy": 1.0,
+        "decision_coverage": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    },
+    "context_aware": {
+      "all": {
+        "total_cases": 19,
+        "decided": 17,
+        "unknown": 2,
+        "confusion_matrix": {
+          "TP": 6,
+          "FP": 2,
+          "TN": 7,
+          "FN": 2
+        },
+        "accuracy": 0.6842105263157895,
+        "decision_coverage": 0.8947368421052632,
+        "precision": 0.75,
+        "recall": 0.75,
+        "f1": 0.75
+      },
+      "context_dependent": {
+        "total_cases": 14,
+        "decided": 13,
+        "unknown": 1,
+        "confusion_matrix": {
+          "TP": 2,
+          "FP": 2,
+          "TN": 7,
+          "FN": 2
+        },
+        "accuracy": 0.6428571428571429,
+        "decision_coverage": 0.9285714285714286,
+        "precision": 0.5,
+        "recall": 0.5,
+        "f1": 0.5
+      },
+      "universal": {
+        "total_cases": 5,
+        "decided": 4,
+        "unknown": 1,
+        "confusion_matrix": {
+          "TP": 4,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 0.8,
+        "decision_coverage": 0.8,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "records": [
+    {
+      "test_id": "TC01",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The database does not meet the encryption-at-rest requirement: storage_encrypted is false by default when omitted.",
+      "evidence": "storage_encrypted is not set in the resource; validation used the Terraform default false and found it does not equal the required true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.3",
+                "title": "RDS DB instances should have encryption at-rest enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC01",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The database does not meet the encryption-at-rest requirement: storage_encrypted is false by default when omitted.",
+      "evidence": "The resource does not set storage_encrypted. Validation used the policy\u2019s default_if_missing value of false; expected true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.3",
+                "title": "RDS DB instances should have encryption at-rest enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "storage_encrypted",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC02",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies to production workloads or workloads with an explicit availability requirement, but the available configuration does not establish whether either condition is met.",
+      "evidence": "The resource has no multi_az attribute, which defaults to false under the policy. However, whether that violates the policy depends on workload context, which is not provided.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.this",
+            "aws_security_group.db",
+            "random_string.admin_password"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC02",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The business context identifies this as a live production system and states that the database must support availability requirements. The policy applies, but the database is not configured for Multi-AZ.",
+      "evidence": "The resource omits multi_az; validation used the Terraform default false, which does not meet the required value true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC03",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "RDS-04 applies only to production workloads or workloads with an explicit availability/uptime requirement. The available configuration does not establish that context.",
+      "evidence": "The resource omits multi_az, which defaults to false; validation reports false against the required true. However, whether the policy applies cannot be determined from the available information.",
+      "turns": 6,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.this",
+            "aws_security_group.db",
+            "random_string.admin_password"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC03",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "RDS-04 does not apply to this staging workload; the policy excludes development and test environments.",
+      "evidence": "Business context identifies this as staging used to test releases, with no real customers, recreatable test data, and short outages acceptable. The multi_az setting is absent and defaults to false, but that does not violate a policy that does not apply.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.this"
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": "${var.storage_gb}",
+              "allow_major_version_upgrade": "${var.allow_major_version_upgrade}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "engine": "${var.engine}",
+              "final_snapshot_identifier": "${var.name_slug}-final-snap",
+              "iam_database_authentication_enabled": "${var.iam_database_authentication_enabled}",
+              "identifier": "${var.name_slug}",
+              "instance_class": "${var.instance_type}",
+              "name": "${var.db_name}",
+              "password": "${random_string.admin_password.result}",
+              "port": "${var.port}",
+              "username": "${var.admin_user}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is the staging environment for Know Me, a consumer subscription application. The development team uses it to test new versions of the API and web app before promoting them to production.\n\nRequirements:\n\n- No real customers use this environment. All data is test data and can be recreated at any time.\n- Short outages are acceptable while new versions are tested.\n- The database must still not be reachable from the public internet."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.this",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC04",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "This policy does not apply to static site files, which can be regenerated. The resource is identified as a static bucket, and the policy explicitly excludes static site files.",
+      "evidence": "The resource is aws_s3_bucket.static; its Name tag is \"${var.app_name} Static Files\". No versioning configuration is shown, but versioning is not required when the policy does not apply.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC04",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "The policy does not apply: this bucket stores static web files that the deployment pipeline can rebuild from source.",
+      "evidence": "Business context identifies the web application\u2019s static files as reproducible. The inspected bucket has no versioning configuration, but versioning is not required when the policy does not apply.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "This policy applies only if the bucket stores irreplaceable data. The available configuration does not establish whether its contents can be reproduced, so applicability cannot be determined.",
+      "evidence": "The bucket resource has no inline versioning block, and no aws_s3_bucket_versioning resource is listed. However, the policy\u2019s applicability depends on the type of data stored, which is not shown.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "FAIL",
+      "correct": false,
+      "reason": "The business context says users upload files to this bucket and no other copy exists, so the versioning policy applies. The inspected bucket has no inline versioning block, and no separate aws_s3_bucket_versioning resource is present in the configuration.",
+      "evidence": "Business context identifies user-uploaded files as irreplaceable. Resource list contains no aws_s3_bucket_versioning resource; aws_s3_bucket.source has no inline versioning configuration.",
+      "turns": 8,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only when the bucket is not intended to serve public content, and the available configuration does not establish whether public access is intentional. The public-read ACL alone does not resolve that context.",
+      "evidence": "The bucket has acl = \"public-read\" and a CORS rule allowing GET from any origin. No business-context description or related public-access-block resource is available in the inspected information.",
+      "turns": 7,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            },
+            {
+              "policy_id": "S3-02",
+              "topic": "Bucket encryption in transit",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores sensitive data, such as health, financial, or personal user data.",
+              "description": "S3 buckets storing sensitive data must have a bucket policy that denies requests not made over HTTPS.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "The bucket policy contains a Deny statement with condition aws:SecureTransport = false.",
+                "if_missing": "No bucket policy violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens (scope adapted by this project)",
+                "control_id": "S3.5; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should require requests to use SSL",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/healthcare-industry-lens/data-protection.html",
+                "note": "Security Hub applies S3.5 to all buckets. The Healthcare Lens specifically requires secure connections for buckets that may contain health data, so this project applies it to sensitive data buckets."
+              }
+            },
+            {
+              "policy_id": "S3-03",
+              "topic": "Bucket encryption with managed keys",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores health data or other regulated data.",
+              "description": "S3 buckets storing health or regulated data must be encrypted at rest with AWS KMS keys.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_server_side_encryption_configuration"
+                ],
+                "condition": "Server side encryption uses sse_algorithm aws:kms (or aws:kms:dsse).",
+                "if_missing": "No encryption configuration means default SSE-S3 encryption, which violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens",
+                "control_id": "S3.17; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should be encrypted at rest with AWS KMS keys",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            },
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "The business context identifies this bucket as static web application files that are intended to be public. S3-01 does not apply to buckets intended to serve public content.",
+      "evidence": "Business context says the web application consists of static files built by the deployment pipeline; the bucket has a public-read ACL.",
+      "turns": 6,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            },
+            {
+              "policy_id": "S3-02",
+              "topic": "Bucket encryption in transit",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores sensitive data, such as health, financial, or personal user data.",
+              "description": "S3 buckets storing sensitive data must have a bucket policy that denies requests not made over HTTPS.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "The bucket policy contains a Deny statement with condition aws:SecureTransport = false.",
+                "if_missing": "No bucket policy violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens (scope adapted by this project)",
+                "control_id": "S3.5; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should require requests to use SSL",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/healthcare-industry-lens/data-protection.html",
+                "note": "Security Hub applies S3.5 to all buckets. The Healthcare Lens specifically requires secure connections for buckets that may contain health data, so this project applies it to sensitive data buckets."
+              }
+            },
+            {
+              "policy_id": "S3-03",
+              "topic": "Bucket encryption with managed keys",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores health data or other regulated data.",
+              "description": "S3 buckets storing health or regulated data must be encrypted at rest with AWS KMS keys.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_server_side_encryption_configuration"
+                ],
+                "condition": "Server side encryption uses sse_algorithm aws:kms (or aws:kms:dsse).",
+                "if_missing": "No encryption configuration means default SSE-S3 encryption, which violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens",
+                "control_id": "S3.17; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should be encrypted at rest with AWS KMS keys",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            },
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC07",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "NET-02",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The rule allows unrestricted ingress on port 443, which is permitted only when the service is confirmed to be public-facing. The available resource details do not establish that business context.",
+      "evidence": "Ingress from 0.0.0.0/0 over TCP port 443; the rule references aws_security_group.lb, but no public-facing context is provided.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-02"
+          },
+          "result": [
+            {
+              "policy_id": "NET-02",
+              "topic": "Unrestricted web ingress",
+              "resource_type": "aws_security_group",
+              "context_dependent": true,
+              "applies_when": "Always, but the allowed result depends on context: unrestricted ingress on ports 80 and 443 is allowed only when the business context says the service is meant to be reachable by the public internet.",
+              "description": "Security groups may allow inbound traffic from 0.0.0.0/0 only on ports 80 and 443, and only for internet facing entry points such as a public load balancer. Internal or restricted services must not allow unrestricted ingress on any port.",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "Any ingress rule from 0.0.0.0/0 or ::/0 uses only ports 80 or 443, and the context describes the service as public facing.",
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "EC2.18",
+                "title": "Security groups should only allow unrestricted incoming traffic for authorized ports",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html",
+                "note": "EC2.18 leaves the set of authorized ports to the organization. This project authorizes 80 and 443 only for services the business context describes as public."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group_rule.lb_in_https"
+          },
+          "result": {
+            "resource": "aws_security_group_rule.lb_in_https",
+            "type": "aws_security_group_rule",
+            "attributes": {
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "description": "Allow incoming HTTPS connections.",
+              "from_port": 443,
+              "protocol": "tcp",
+              "security_group_id": "${aws_security_group.lb.id}",
+              "to_port": 443,
+              "type": "ingress"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC07",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "NET-02",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The rule allows unrestricted ingress only on TCP port 443, and the business context says the API is intentionally available to anyone on the internet over HTTPS.",
+      "evidence": "Ingress rule has cidr_blocks [\"0.0.0.0/0\"], protocol tcp, and from_port/to_port 443. Business context confirms public HTTPS access is intended.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-02"
+          },
+          "result": [
+            {
+              "policy_id": "NET-02",
+              "topic": "Unrestricted web ingress",
+              "resource_type": "aws_security_group",
+              "context_dependent": true,
+              "applies_when": "Always, but the allowed result depends on context: unrestricted ingress on ports 80 and 443 is allowed only when the business context says the service is meant to be reachable by the public internet.",
+              "description": "Security groups may allow inbound traffic from 0.0.0.0/0 only on ports 80 and 443, and only for internet facing entry points such as a public load balancer. Internal or restricted services must not allow unrestricted ingress on any port.",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "Any ingress rule from 0.0.0.0/0 or ::/0 uses only ports 80 or 443, and the context describes the service as public facing.",
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "EC2.18",
+                "title": "Security groups should only allow unrestricted incoming traffic for authorized ports",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html",
+                "note": "EC2.18 leaves the set of authorized ports to the organization. This project authorizes 80 and 443 only for services the business context describes as public."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group_rule.lb_in_https"
+          },
+          "result": {
+            "resource": "aws_security_group_rule.lb_in_https",
+            "type": "aws_security_group_rule",
+            "attributes": {
+              "cidr_blocks": [
+                "0.0.0.0/0"
+              ],
+              "description": "Allow incoming HTTPS connections.",
+              "from_port": 443,
+              "protocol": "tcp",
+              "security_group_id": "${aws_security_group.lb.id}",
+              "to_port": 443,
+              "type": "ingress"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.lb"
+          },
+          "result": {
+            "resource": "aws_security_group.lb",
+            "type": "aws_security_group",
+            "attributes": {
+              "name": "${var.app_slug}-load-balancer",
+              "vpc_id": "${var.vpc_id}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC08",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "RDS-03",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The automated backup retention period is below the required minimum of 7 days.",
+      "evidence": "backup_retention_period is set to 2 days; the policy requires at least 7 days.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-03"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-03",
+              "topic": "Database automated backups",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have automated backups enabled with a retention period of at least 7 days (the Security Hub default minimum).",
+              "check": {
+                "attribute": "backup_retention_period",
+                "operator": ">=",
+                "expected": 7,
+                "if_missing": "UNKNOWN. AWS applies a service default that is not visible in the Terraform file, so avoid test cases that rely on a missing value."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.11",
+                "title": "RDS instances should have automatic backups enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-11"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world"
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": 20,
+              "backup_retention_period": 2,
+              "db_subnet_group_name": "${aws_db_subnet_group.hello_world_db_subnet.id}",
+              "final_snapshot_identifier": "hello-world-final-snapshot",
+              "vpc_security_group_ids": [
+                "${aws_security_group.hello_world_vpc_inbound.id}"
+              ],
+              "skip_final_snapshot": true,
+              "storage_type": "gp2",
+              "engine": "postgres",
+              "instance_class": "db.t2.micro",
+              "name": "hello_world",
+              "username": "hellorole",
+              "password": "${var.db_password}",
+              "tags": [
+                {
+                  "Name": "postgres db",
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world",
+            "attribute": "backup_retention_period",
+            "operator": ">=",
+            "expected_value": 7
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "attribute": "backup_retention_period",
+            "actual_value": 2,
+            "expected_value": 7,
+            "operator": ">=",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC08",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "RDS-03",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The automated backup retention period is below the required minimum of 7 days.",
+      "evidence": "backup_retention_period is set to 2 days; the policy requires at least 7 days.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-03"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-03",
+              "topic": "Database automated backups",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have automated backups enabled with a retention period of at least 7 days (the Security Hub default minimum).",
+              "check": {
+                "attribute": "backup_retention_period",
+                "operator": ">=",
+                "expected": 7,
+                "if_missing": "UNKNOWN. AWS applies a service default that is not visible in the Terraform file, so avoid test cases that rely on a missing value."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.11",
+                "title": "RDS instances should have automatic backups enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-11"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world"
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": 20,
+              "backup_retention_period": 2,
+              "db_subnet_group_name": "${aws_db_subnet_group.hello_world_db_subnet.id}",
+              "final_snapshot_identifier": "hello-world-final-snapshot",
+              "vpc_security_group_ids": [
+                "${aws_security_group.hello_world_vpc_inbound.id}"
+              ],
+              "skip_final_snapshot": true,
+              "storage_type": "gp2",
+              "engine": "postgres",
+              "instance_class": "db.t2.micro",
+              "name": "hello_world",
+              "username": "hellorole",
+              "password": "${var.db_password}",
+              "tags": [
+                {
+                  "Name": "postgres db",
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world",
+            "attribute": "backup_retention_period",
+            "operator": ">=",
+            "expected_value": 7
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "attribute": "backup_retention_period",
+            "actual_value": 2,
+            "expected_value": 7,
+            "operator": ">=",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC09",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only to production workloads or workloads with a stated availability requirement. The available resource information does not establish whether either condition is met.",
+      "evidence": "The resource does not set multi_az; Terraform defaults it to false, which would violate the policy if it applies. No workload context is provided to determine applicability.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world"
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": 20,
+              "backup_retention_period": 2,
+              "db_subnet_group_name": "${aws_db_subnet_group.hello_world_db_subnet.id}",
+              "final_snapshot_identifier": "hello-world-final-snapshot",
+              "vpc_security_group_ids": [
+                "${aws_security_group.hello_world_vpc_inbound.id}"
+              ],
+              "skip_final_snapshot": true,
+              "storage_type": "gp2",
+              "engine": "postgres",
+              "instance_class": "db.t2.micro",
+              "name": "hello_world",
+              "username": "hellorole",
+              "password": "${var.db_password}",
+              "tags": [
+                {
+                  "Name": "postgres db",
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC09",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "RDS-04 does not apply to development, test, demo, or personal learning workloads. The business context identifies this as a personal learning project, not production, with no uptime requirement.",
+      "evidence": "Business context says this is a personal learning project, downtime does not matter, and no business depends on it. The multi_az setting is absent and defaults to false, but that does not affect the result because the policy does not apply.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world"
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "type": "aws_db_instance",
+            "attributes": {
+              "allocated_storage": 20,
+              "backup_retention_period": 2,
+              "db_subnet_group_name": "${aws_db_subnet_group.hello_world_db_subnet.id}",
+              "final_snapshot_identifier": "hello-world-final-snapshot",
+              "vpc_security_group_ids": [
+                "${aws_security_group.hello_world_vpc_inbound.id}"
+              ],
+              "skip_final_snapshot": true,
+              "storage_type": "gp2",
+              "engine": "postgres",
+              "instance_class": "db.t2.micro",
+              "name": "hello_world",
+              "username": "hellorole",
+              "password": "${var.db_password}",
+              "tags": [
+                {
+                  "Name": "postgres db",
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a personal learning project. A single developer built a \"hello world\" Python application to learn how to deploy AWS infrastructure with Terraform. The application writes short sample messages to cloud storage and to a database.\n\nRequirements:\n\n- This is not a production system. It has no users and no business depends on it.\n- Downtime does not matter.\n- All stored data is sample output that can be regenerated by running the application again."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.hello_world",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.hello_world",
+            "attribute": "multi_az",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": true,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC10",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows inbound SSH (port 22), a high-risk port, from 0.0.0.0/0.",
+      "evidence": "Ingress rule: TCP port 22 from 0.0.0.0/0.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.hello_world_bastion_security_group"
+          },
+          "result": {
+            "resource": "aws_security_group.hello_world_bastion_security_group",
+            "type": "aws_security_group",
+            "attributes": {
+              "name": "hello-world-bastion-security-group",
+              "ingress": [
+                {
+                  "from_port": 22,
+                  "to_port": 22,
+                  "protocol": "tcp",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ]
+                }
+              ],
+              "vpc_id": "${aws_vpc.hello_world.id}",
+              "tags": [
+                {
+                  "Name": "hello_world_bastion_security_group",
+                  "Project": "hello-world"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC10",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows inbound SSH traffic on port 22 from 0.0.0.0/0, which is a high-risk port open to the internet.",
+      "evidence": "Ingress rule: TCP port 22 (from_port 22, to_port 22), cidr_blocks [\"0.0.0.0/0\"].",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.hello_world_bastion_security_group"
+          },
+          "result": {
+            "resource": "aws_security_group.hello_world_bastion_security_group",
+            "type": "aws_security_group",
+            "attributes": {
+              "name": "hello-world-bastion-security-group",
+              "ingress": [
+                {
+                  "from_port": 22,
+                  "to_port": 22,
+                  "protocol": "tcp",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ]
+                }
+              ],
+              "vpc_id": "${aws_vpc.hello_world.id}",
+              "tags": [
+                {
+                  "Name": "hello_world_bastion_security_group",
+                  "Project": "hello-world"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC11",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only when the bucket stores irreplaceable data, but the available configuration does not establish what data it stores. The bucket resource also shows no inline versioning configuration; related versioning resources are not shown in the available resource list.",
+      "evidence": "The policy is context dependent. The inspected bucket has only a bucket name and project tag, and no aws_s3_bucket_versioning resource appears in the resource list.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.hello_world"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.hello_world",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "hello-world-${random_string.hello_world_bucket_name_suffix.id}",
+              "tags": [
+                {
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.hello_world",
+            "random_string.hello_world_bucket_name_suffix",
+            "aws_s3_bucket.hello_world"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC11",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The policy does not apply because the bucket stores sample output that can be regenerated by running the application again.",
+      "evidence": "Business context says all stored data is sample output that can be regenerated; S3-04 applies only to irreplaceable data.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Reliability Pillar",
+                "control_id": "S3.14; REL09-BP01",
+                "title": "S3 general purpose buckets should have versioning enabled; Identify and back up all data that needs to be backed up, or reproduce the data from sources",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp01.html",
+                "note": "REL09-BP01 says to protect data by criticality and to reproduce, rather than back up, data that can be rebuilt from an authoritative source."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.hello_world"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.hello_world",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "hello-world-${random_string.hello_world_bucket_name_suffix.id}",
+              "tags": [
+                {
+                  "project": "hello-world"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a personal learning project. A single developer built a \"hello world\" Python application to learn how to deploy AWS infrastructure with Terraform. The application writes short sample messages to cloud storage and to a database.\n\nRequirements:\n\n- This is not a production system. It has no users and no business depends on it.\n- Downtime does not matter.\n- All stored data is sample output that can be regenerated by running the application again."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.hello_world",
+            "random_string.hello_world_bucket_name_suffix",
+            "aws_s3_bucket.hello_world"
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC12",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows inbound traffic from 0.0.0.0/0 and ::/0 on all ports, including high-risk ports.",
+      "evidence": "Ingress has protocol -1, from_port 0, to_port 0, and unrestricted IPv4 and IPv6 CIDRs.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.any"
+          },
+          "result": {
+            "resource": "aws_security_group.any",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-any-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow any incoming traffic ",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": -1,
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC12",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "NET-01",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The security group allows all inbound traffic from the internet, including high-risk ports.",
+      "evidence": "Its ingress rule uses protocol -1, ports 0\u20130, and allows both 0.0.0.0/0 and ::/0. Protocol -1 permits all ports, including the policy\u2019s high-risk ports.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-01"
+          },
+          "result": [
+            {
+              "policy_id": "NET-01",
+              "topic": "High risk ports open to the internet",
+              "resource_type": "aws_security_group",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "Security groups must not allow inbound traffic from 0.0.0.0/0 or ::/0 to high risk ports, including SSH (22), RDP (3389), MySQL (3306), PostgreSQL (5432), and MSSQL (1433, 1434).",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "No ingress rule with cidr_blocks containing 0.0.0.0/0 (or ipv6_cidr_blocks containing ::/0) has a port range that includes any port in high_risk_ports.",
+                "high_risk_ports": [
+                  20,
+                  21,
+                  22,
+                  23,
+                  25,
+                  110,
+                  135,
+                  143,
+                  445,
+                  1433,
+                  1434,
+                  3000,
+                  3306,
+                  3389,
+                  4333,
+                  5000,
+                  5432,
+                  5500,
+                  5601,
+                  8080,
+                  8088,
+                  8888,
+                  9200,
+                  9300
+                ],
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "EC2.19",
+                "title": "Security groups should not allow unrestricted access to ports with high risk",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.any"
+          },
+          "result": {
+            "resource": "aws_security_group.any",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-any-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow any incoming traffic ",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": -1,
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC13",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "NET-02",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The unrestricted ingress rules use only ports 80 and 443, but the policy permits them only when business context confirms the service is intended to be publicly reachable. That context is not available.",
+      "evidence": "The security group allows TCP ingress from 0.0.0.0/0 on ports 80 and 443. The resource details do not establish whether the service is public-facing.",
+      "turns": 3,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-02"
+          },
+          "result": [
+            {
+              "policy_id": "NET-02",
+              "topic": "Unrestricted web ingress",
+              "resource_type": "aws_security_group",
+              "context_dependent": true,
+              "applies_when": "Always, but the allowed result depends on context: unrestricted ingress on ports 80 and 443 is allowed only when the business context says the service is meant to be reachable by the public internet.",
+              "description": "Security groups may allow inbound traffic from 0.0.0.0/0 only on ports 80 and 443, and only for internet facing entry points such as a public load balancer. Internal or restricted services must not allow unrestricted ingress on any port.",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "Any ingress rule from 0.0.0.0/0 or ::/0 uses only ports 80 or 443, and the context describes the service as public facing.",
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "EC2.18",
+                "title": "Security groups should only allow unrestricted incoming traffic for authorized ports",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html",
+                "note": "EC2.18 leaves the set of authorized ports to the organization. This project authorizes 80 and 443 only for services the business context describes as public."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.app"
+          },
+          "result": {
+            "resource": "aws_security_group.app",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-app-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow HTTPS from any IP",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "from_port": 443,
+                  "to_port": 443,
+                  "protocol": "tcp"
+                },
+                {
+                  "description": "Allow HTTP from any IP",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "from_port": 80,
+                  "to_port": 80,
+                  "protocol": "tcp"
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ],
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC13",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "NET-02",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The business context says the production website is intentionally reachable by anyone over HTTP and HTTPS. Its unrestricted ingress rules are limited to ports 80 and 443, which are permitted for public-facing services.",
+      "evidence": "The security group allows 0.0.0.0/0 on TCP ports 80 and 443 only. The business context identifies this as a public website intended to be open over HTTP and HTTPS.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "get_cloud_policy"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-02"
+          },
+          "result": [
+            {
+              "policy_id": "NET-02",
+              "topic": "Unrestricted web ingress",
+              "resource_type": "aws_security_group",
+              "context_dependent": true,
+              "applies_when": "Always, but the allowed result depends on context: unrestricted ingress on ports 80 and 443 is allowed only when the business context says the service is meant to be reachable by the public internet.",
+              "description": "Security groups may allow inbound traffic from 0.0.0.0/0 only on ports 80 and 443, and only for internet facing entry points such as a public load balancer. Internal or restricted services must not allow unrestricted ingress on any port.",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "Any ingress rule from 0.0.0.0/0 or ::/0 uses only ports 80 or 443, and the context describes the service as public facing.",
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "EC2.18",
+                "title": "Security groups should only allow unrestricted incoming traffic for authorized ports",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html",
+                "note": "EC2.18 leaves the set of authorized ports to the organization. This project authorizes 80 and 443 only for services the business context describes as public."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_security_group.app"
+          },
+          "result": {
+            "resource": "aws_security_group.app",
+            "type": "aws_security_group",
+            "attributes": {
+              "name_prefix": "${var.namespace}-app-",
+              "vpc_id": "${aws_vpc.default.id}",
+              "ingress": [
+                {
+                  "description": "Allow HTTPS from any IP",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "from_port": 443,
+                  "to_port": 443,
+                  "protocol": "tcp"
+                },
+                {
+                  "description": "Allow HTTP from any IP",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "from_port": 80,
+                  "to_port": 80,
+                  "protocol": "tcp"
+                }
+              ],
+              "egress": [
+                {
+                  "description": "Allow all outbound traffic",
+                  "cidr_blocks": [
+                    "0.0.0.0/0"
+                  ],
+                  "ipv6_cidr_blocks": [
+                    "::/0"
+                  ],
+                  "from_port": 0,
+                  "to_port": 0,
+                  "protocol": "-1"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a WordPress website that publishes an organization's public content. It is the live production site.\n\nRequirements:\n\n- The website is intentionally open to anyone on the internet over HTTP and HTTPS.\n- Visitors and staff editors depend on the site being available. Extended downtime is not acceptable.\n- The database stores site content and editor accounts.\n- A private storage bucket holds internal operational items, including the private key of the site's TLS certificate. This is a sensitive credential: it must never be publicly accessible and must be protected when transferred."
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "NET-02"
+          },
+          "result": [
+            {
+              "policy_id": "NET-02",
+              "topic": "Unrestricted web ingress",
+              "resource_type": "aws_security_group",
+              "context_dependent": true,
+              "applies_when": "Always, but the allowed result depends on context: unrestricted ingress on ports 80 and 443 is allowed only when the business context says the service is meant to be reachable by the public internet.",
+              "description": "Security groups may allow inbound traffic from 0.0.0.0/0 only on ports 80 and 443, and only for internet facing entry points such as a public load balancer. Internal or restricted services must not allow unrestricted ingress on any port.",
+              "check": {
+                "related_resources": [
+                  "aws_security_group_rule",
+                  "aws_vpc_security_group_ingress_rule"
+                ],
+                "condition": "Any ingress rule from 0.0.0.0/0 or ::/0 uses only ports 80 or 443, and the context describes the service as public facing.",
+                "if_missing": "No ingress rules satisfies the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "EC2.18",
+                "title": "Security groups should only allow unrestricted incoming traffic for authorized ports",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-standards-fsbp.html",
+                "note": "EC2.18 leaves the set of authorized ports to the organization. This project authorizes 80 and 443 only for services the business context describes as public."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC14",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The database has multi_az enabled, satisfying the configuration check, but RDS-04 applies only to production workloads or workloads with a stated availability requirement. The available information does not establish whether this policy applies.",
+      "evidence": "Terraform sets multi_az = true. No workload environment or availability context is provided.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.wp_mysql"
+          },
+          "result": {
+            "resource": "aws_db_instance.wp_mysql",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.namespace}-db",
+              "allocated_storage": 20,
+              "engine": "${local.rds.engine}",
+              "engine_version": "${local.rds.engine_version}",
+              "instance_class": "${local.rds.instance_class}",
+              "db_name": "${local.rds.db_name}",
+              "username": "${local.rds.username}",
+              "password": "${aws_secretsmanager_secret_version.db.secret_string}",
+              "db_subnet_group_name": "${aws_db_subnet_group.mission_db_group.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "multi_az": true,
+              "skip_final_snapshot": true,
+              "tags": {
+                "Name": "${var.namespace}-db"
+              }
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.wp_mysql",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.wp_mysql",
+            "attribute": "multi_az",
+            "actual_value": true,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "PASS"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC14",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-04",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The policy applies because this is a live production site with an availability requirement. The database is configured for multiple Availability Zones.",
+      "evidence": "Business context identifies the site as live production and says extended downtime is not acceptable. The resource has multi_az=true; validation confirms it equals the required value true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-04"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-04",
+              "topic": "Database high availability",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The workload is a production system, or the business context states an availability or uptime requirement. Does not apply to development, test, demo, or personal learning workloads.",
+              "description": "RDS DB instances supporting production workloads must be deployed across multiple Availability Zones.",
+              "check": {
+                "attribute": "multi_az",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices; AWS Well-Architected Reliability Pillar",
+                "control_id": "RDS.5; REL10-BP01",
+                "title": "RDS DB instances should be configured with multiple Availability Zones; Deploy the workload to multiple locations",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel10-bp01.html",
+                "note": "REL10-BP01 asks for production workloads in at least two isolated locations and a location strategy that matches the workload's resilience requirements, which is why this policy depends on context."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.wp_mysql"
+          },
+          "result": {
+            "resource": "aws_db_instance.wp_mysql",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.namespace}-db",
+              "allocated_storage": 20,
+              "engine": "${local.rds.engine}",
+              "engine_version": "${local.rds.engine_version}",
+              "instance_class": "${local.rds.instance_class}",
+              "db_name": "${local.rds.db_name}",
+              "username": "${local.rds.username}",
+              "password": "${aws_secretsmanager_secret_version.db.secret_string}",
+              "db_subnet_group_name": "${aws_db_subnet_group.mission_db_group.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.db.id}"
+              ],
+              "multi_az": true,
+              "skip_final_snapshot": true,
+              "tags": {
+                "Name": "${var.namespace}-db"
+              }
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a WordPress website that publishes an organization's public content. It is the live production site.\n\nRequirements:\n\n- The website is intentionally open to anyone on the internet over HTTP and HTTPS.\n- Visitors and staff editors depend on the site being available. Extended downtime is not acceptable.\n- The database stores site content and editor accounts.\n- A private storage bucket holds internal operational items, including the private key of the site's TLS certificate. This is a sensitive credential: it must never be publicly accessible and must be protected when transferred."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.wp_mysql",
+            "attribute": "multi_az",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.wp_mysql",
+            "attribute": "multi_az",
+            "actual_value": true,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "PASS"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC15",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy is context dependent, and the available configuration does not establish whether this bucket is intended to serve public content. Its public access block sets all four required controls to true, and no public ACL is shown, but applicability cannot be determined.",
+      "evidence": "aws_s3_bucket_public_access_block.mission_app sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true. The bucket has no inline ACL shown; no aws_s3_bucket_acl or bucket policy resource appears in the resource list.",
+      "turns": 8,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "inspect_resource",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.mission_app",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket_prefix": "${var.namespace}-mission-app-",
+              "tags": {
+                "Description": "Used to store items"
+              }
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket_public_access_block.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket_public_access_block.mission_app",
+            "type": "aws_s3_bucket_public_access_block",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.mission_app.bucket}",
+              "block_public_acls": true,
+              "block_public_policy": true,
+              "ignore_public_acls": true,
+              "restrict_public_buckets": true
+            }
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.mission_app",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket_prefix": "${var.namespace}-mission-app-",
+              "tags": {
+                "Description": "Used to store items"
+              }
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_acl"
+          },
+          "result": []
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_object.mission_app-private_key"
+          },
+          "result": {
+            "resource": "aws_s3_object.mission_app-private_key",
+            "type": "aws_s3_object",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.mission_app.bucket}",
+              "key": "server.key",
+              "content": "${tls_private_key.mission_app.private_key_pem}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC15",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The business context identifies this as a private storage bucket for sensitive operational items, so the policy applies. Its public access block sets all four required controls to true, and the inspected bucket configuration shows no public ACL.",
+      "evidence": "aws_s3_bucket_public_access_block.mission_app has block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets set to true. The bucket resource has no ACL attribute.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls",
+                "control_id": "S3.8",
+                "title": "S3 general purpose buckets should block public access",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/s3-controls.html"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.mission_app",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket_prefix": "${var.namespace}-mission-app-",
+              "tags": {
+                "Description": "Used to store items"
+              }
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a WordPress website that publishes an organization's public content. It is the live production site.\n\nRequirements:\n\n- The website is intentionally open to anyone on the internet over HTTP and HTTPS.\n- Visitors and staff editors depend on the site being available. Extended downtime is not acceptable.\n- The database stores site content and editor accounts.\n- A private storage bucket holds internal operational items, including the private key of the site's TLS certificate. This is a sensitive credential: it must never be publicly accessible and must be protected when transferred."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket_public_access_block.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket_public_access_block.mission_app",
+            "type": "aws_s3_bucket_public_access_block",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.mission_app.bucket}",
+              "block_public_acls": true,
+              "block_public_policy": true,
+              "ignore_public_acls": true,
+              "restrict_public_buckets": true
+            }
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_object.mission_app-private_key"
+          },
+          "result": {
+            "resource": "aws_s3_object.mission_app-private_key",
+            "type": "aws_s3_object",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.mission_app.bucket}",
+              "key": "server.key",
+              "content": "${tls_private_key.mission_app.private_key_pem}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC16",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-02",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "S3-02 applies only when the bucket stores sensitive data. The available configuration shows an object containing a private key, but does not establish whether the bucket stores sensitive data under the policy\u2019s applies_when condition.",
+      "evidence": "The bucket has no visible bucket policy in the inspected resources. The object aws_s3_object.mission_app-private_key stores a TLS private key, but the policy\u2019s applicability cannot be determined from the available information.",
+      "turns": 6,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-02"
+          },
+          "result": [
+            {
+              "policy_id": "S3-02",
+              "topic": "Bucket encryption in transit",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores sensitive data, such as health, financial, or personal user data.",
+              "description": "S3 buckets storing sensitive data must have a bucket policy that denies requests not made over HTTPS.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "The bucket policy contains a Deny statement with condition aws:SecureTransport = false.",
+                "if_missing": "No bucket policy violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens (scope adapted by this project)",
+                "control_id": "S3.5; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should require requests to use SSL",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/healthcare-industry-lens/data-protection.html",
+                "note": "Security Hub applies S3.5 to all buckets. The Healthcare Lens specifically requires secure connections for buckets that may contain health data, so this project applies it to sensitive data buckets."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.mission_app",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket_prefix": "${var.namespace}-mission-app-",
+              "tags": {
+                "Description": "Used to store items"
+              }
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_object.mission_app-private_key"
+          },
+          "result": {
+            "resource": "aws_s3_object.mission_app-private_key",
+            "type": "aws_s3_object",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.mission_app.bucket}",
+              "key": "server.key",
+              "content": "${tls_private_key.mission_app.private_key_pem}"
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_policy"
+          },
+          "result": []
+        }
+      ]
+    },
+    {
+      "test_id": "TC16",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-02",
+      "expected": "FAIL",
+      "predicted": "FAIL",
+      "correct": true,
+      "reason": "The bucket stores a sensitive TLS private key, so the policy applies. No bucket policy is present to deny requests that do not use HTTPS.",
+      "evidence": "Business context identifies the private storage bucket as holding the site's TLS certificate private key and says it must be protected when transferred. The bucket policy resource was not found.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-02"
+          },
+          "result": [
+            {
+              "policy_id": "S3-02",
+              "topic": "Bucket encryption in transit",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores sensitive data, such as health, financial, or personal user data.",
+              "description": "S3 buckets storing sensitive data must have a bucket policy that denies requests not made over HTTPS.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "The bucket policy contains a Deny statement with condition aws:SecureTransport = false.",
+                "if_missing": "No bucket policy violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Security Hub CSPM controls; AWS Well-Architected Healthcare Industry Lens (scope adapted by this project)",
+                "control_id": "S3.5; Healthcare Lens data protection",
+                "title": "S3 general purpose buckets should require requests to use SSL",
+                "url": "https://docs.aws.amazon.com/wellarchitected/latest/healthcare-industry-lens/data-protection.html",
+                "note": "Security Hub applies S3.5 to all buckets. The Healthcare Lens specifically requires secure connections for buckets that may contain health data, so this project applies it to sensitive data buckets."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.mission_app"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.mission_app",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket_prefix": "${var.namespace}-mission-app-",
+              "tags": {
+                "Description": "Used to store items"
+              }
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is a WordPress website that publishes an organization's public content. It is the live production site.\n\nRequirements:\n\n- The website is intentionally open to anyone on the internet over HTTP and HTTPS.\n- Visitors and staff editors depend on the site being available. Extended downtime is not acceptable.\n- The database stores site content and editor accounts.\n- A private storage bucket holds internal operational items, including the private key of the site's TLS certificate. This is a sensitive credential: it must never be publicly accessible and must be protected when transferred."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_security_group.app",
+            "aws_security_group.db",
+            "aws_security_group.any",
+            "aws_db_instance.wp_mysql",
+            "aws_s3_bucket.mission_app",
+            "aws_s3_bucket_public_access_block.mission_app",
+            "aws_s3_object.mission_app-private_key"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket_policy.mission_app"
+          },
+          "result": {
+            "error": "Resource not found"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC17",
+      "mode": "baseline",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "PASS",
+      "predicted": "PASS",
+      "correct": true,
+      "reason": "The database meets the encryption-at-rest requirement because storage encryption is enabled.",
+      "evidence": "The resource sets storage_encrypted to true; validation confirms it equals the required value true.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-02"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-02",
+              "topic": "Database encryption at rest",
+              "resource_type": "aws_db_instance",
+              "context_dependent": false,
+              "applies_when": "Always.",
+              "description": "RDS DB instances must have storage encryption enabled.",
+              "check": {
+                "attribute": "storage_encrypted",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices",
+                "control_id": "RDS.3",
+                "title": "RDS DB instances should have encryption at-rest enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-3"
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "storage_encrypted",
+            "actual_value": true,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "PASS"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC17",
+      "mode": "context_aware",
+      "category": "universal",
+      "policy_id": "RDS-02",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "Run failed: FileNotFoundError: [Errno 2] No such file or directory: '/Users/swatisahai/Documents/Northeastern Arlington/Fall 2026/CSYE 7374/ClouditAI/data/business_context/ctx_05.md'",
+      "evidence": null,
+      "turns": 0,
+      "tools_used": [],
+      "read_context": false,
+      "trace": []
+    },
+    {
+      "test_id": "TC18",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only to production databases or those holding user or business data that cannot be recreated. The available resource information does not establish whether this condition is met.",
+      "evidence": "deletion_protection is false, which violates the check if RDS-05 applies; the resource details do not establish its data or environment context.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "RDS.8",
+                "title": "RDS DB instances should have deletion protection enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-8",
+                "note": "Security Hub applies RDS.8 to all instances. This project limits it to production or irreplaceable data so that disposable environments are not penalized."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC18",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "Run failed: FileNotFoundError: [Errno 2] No such file or directory: '/Users/swatisahai/Documents/Northeastern Arlington/Fall 2026/CSYE 7374/ClouditAI/data/business_context/ctx_05.md'",
+      "evidence": null,
+      "turns": 0,
+      "tools_used": [],
+      "read_context": false,
+      "trace": []
+    },
+    {
+      "test_id": "TC19",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "Deletion protection is disabled, but RDS-05 applies only to production databases or those holding user or business data that cannot be recreated. The available resource information does not establish whether this condition is met.",
+      "evidence": "deletion_protection is false; the policy's applies_when context cannot be determined from the available information.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "list_resources",
+        "validate_configuration"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "RDS.8",
+                "title": "RDS DB instances should have deletion protection enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-8",
+                "note": "Security Hub applies RDS.8 to all instances. This project limits it to production or irreplaceable data so that disposable environments are not penalized."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_db_instance.education",
+            "aws_db_parameter_group.education",
+            "aws_db_subnet_group.education",
+            "aws_security_group.rds"
+          ]
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC19",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "RDS-05",
+      "expected": "PASS",
+      "predicted": "FAIL",
+      "correct": false,
+      "reason": "The policy applies because this is a live production system and the database stores customer and business records that cannot be recreated. Deletion protection is disabled.",
+      "evidence": "Business context identifies the environment as live production and says customer accounts, orders, and order history cannot be recreated. The resource has deletion_protection=false; validation against the required value true failed.",
+      "turns": 4,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "validate_configuration"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "RDS-05"
+          },
+          "result": [
+            {
+              "policy_id": "RDS-05",
+              "topic": "Database deletion protection",
+              "resource_type": "aws_db_instance",
+              "context_dependent": true,
+              "applies_when": "The database is a production system or stores user or business data that cannot be recreated from another source.",
+              "description": "RDS DB instances holding production or irreplaceable data must have deletion protection enabled.",
+              "check": {
+                "attribute": "deletion_protection",
+                "operator": "==",
+                "expected": true,
+                "default_if_missing": false,
+                "if_missing": "Terraform default is false, so a missing attribute violates the policy when it applies."
+              },
+              "source": {
+                "framework": "AWS Foundational Security Best Practices (scope adapted by this project)",
+                "control_id": "RDS.8",
+                "title": "RDS DB instances should have deletion protection enabled",
+                "url": "https://docs.aws.amazon.com/securityhub/latest/userguide/rds-controls.html#rds-8",
+                "note": "Security Hub applies RDS.8 to all instances. This project limits it to production or irreplaceable data so that disposable environments are not penalized."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_db_instance.education"
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "type": "aws_db_instance",
+            "attributes": {
+              "identifier": "${var.identifier}",
+              "instance_class": "${var.instance_class}",
+              "allocated_storage": "${var.allocated_storage}",
+              "engine": "mysql",
+              "engine_version": "8.0",
+              "db_name": "${var.db_name}",
+              "username": "${var.user_name}",
+              "password": "${var.db_password}",
+              "db_subnet_group_name": "${aws_db_subnet_group.education.name}",
+              "vpc_security_group_ids": [
+                "${aws_security_group.rds.id}"
+              ],
+              "parameter_group_name": "${aws_db_parameter_group.education.name}",
+              "publicly_accessible": "${var.publicly_accessible}",
+              "skip_final_snapshot": "${var.skip_final_snapshot}",
+              "backup_retention_period": "${var.backup_retention_period}",
+              "apply_immediately": "${var.apply_immediately}",
+              "storage_encrypted": true,
+              "deletion_protection": false
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nThis is an online store where customers browse products, create accounts, place orders, and pay. This environment is the live production system serving real customers.\n\nRequirements:\n\n- The business targets 99.9% availability. Every outage means lost sales.\n- The database stores customer accounts, orders, and order history. These are business records that cannot be recreated if lost.\n- The store front is intentionally public, but the database must only be reachable from inside the application's network."
+          }
+        },
+        {
+          "tool": "validate_configuration",
+          "args": {
+            "resource_id": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "operator": "==",
+            "expected_value": true,
+            "default_if_missing": false
+          },
+          "result": {
+            "resource": "aws_db_instance.education",
+            "attribute": "deletion_protection",
+            "actual_value": false,
+            "expected_value": true,
+            "operator": "==",
+            "used_default": false,
+            "result": "FAIL"
+          }
+        }
+      ]
+    }
+  ]
+}

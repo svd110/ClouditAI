@@ -1,0 +1,1084 @@
+{
+  "model": "gpt-6-luna",
+  "timestamp": "20261217_001525",
+  "summary": {
+    "baseline": {
+      "all": {
+        "total_cases": 3,
+        "decided": 1,
+        "unknown": 2,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 1
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.3333333333333333,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "context_dependent": {
+        "total_cases": 3,
+        "decided": 1,
+        "unknown": 2,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 1
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.3333333333333333,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 0,
+        "decided": 0,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    },
+    "context_aware": {
+      "all": {
+        "total_cases": 3,
+        "decided": 3,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 1,
+          "TN": 0,
+          "FN": 2
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "context_dependent": {
+        "total_cases": 3,
+        "decided": 3,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 1,
+          "TN": 0,
+          "FN": 2
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 1.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "universal": {
+        "total_cases": 0,
+        "decided": 0,
+        "unknown": 0,
+        "confusion_matrix": {
+          "TP": 0,
+          "FP": 0,
+          "TN": 0,
+          "FN": 0
+        },
+        "accuracy": 0.0,
+        "decision_coverage": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "records": [
+    {
+      "test_id": "TC04",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "The policy does not apply to static site files, which can be regenerated.",
+      "evidence": "The resource is named aws_s3_bucket.static and its tags describe it as Static Files; the policy explicitly excludes static site files. No inference about versioning is needed.",
+      "turns": 8,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "list_resources",
+        "inspect_resource",
+        "list_resources",
+        "get_cloud_policy"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC04",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "The policy does not apply because this bucket stores static files that can be rebuilt from source.",
+      "evidence": "Business context says the web application\u2019s static files are built from source on every release and can be rebuilt at any time.",
+      "turns": 5,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "S3-04 applies only when the bucket stores irreplaceable data. The available configuration shows the bucket is used as a CloudFront origin, but does not establish whether its contents are irreplaceable or regenerable.",
+      "evidence": "The bucket has no inline versioning block, and no aws_s3_bucket_versioning resource appears in the listed resources. The policy\u2019s applies_when condition cannot be determined from the available configuration.",
+      "turns": 9,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "inspect_resource",
+        "list_resources",
+        "inspect_resource",
+        "inspect_resource",
+        "get_cloud_policy"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_cloudfront_distribution.s3"
+          },
+          "result": {
+            "resource": "aws_cloudfront_distribution.s3",
+            "type": "aws_cloudfront_distribution",
+            "attributes": {
+              "aliases": [
+                "${var.domain}"
+              ],
+              "default_root_object": "index.html",
+              "enabled": true,
+              "price_class": "PriceClass_100",
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}",
+              "custom_error_response": [
+                {
+                  "error_code": 404,
+                  "response_code": 200,
+                  "response_page_path": "/index.html"
+                },
+                {
+                  "error_code": 403,
+                  "response_code": 200,
+                  "response_page_path": "/index.html"
+                }
+              ],
+              "default_cache_behavior": [
+                {
+                  "allowed_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "cached_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "target_origin_id": "${local.s3_origin_id}",
+                  "viewer_protocol_policy": "redirect-to-https",
+                  "forwarded_values": [
+                    {
+                      "headers": [],
+                      "query_string": false,
+                      "cookies": [
+                        {
+                          "forward": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "ordered_cache_behavior": [
+                {
+                  "allowed_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "cached_methods": [
+                    "HEAD",
+                    "GET",
+                    "OPTIONS"
+                  ],
+                  "default_ttl": 300,
+                  "max_ttl": 600,
+                  "min_ttl": 0,
+                  "path_pattern": "/index.html",
+                  "target_origin_id": "${local.s3_origin_id}",
+                  "viewer_protocol_policy": "redirect-to-https",
+                  "forwarded_values": [
+                    {
+                      "headers": [],
+                      "query_string": false,
+                      "cookies": [
+                        {
+                          "forward": "none"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "origin": [
+                {
+                  "domain_name": "${aws_s3_bucket.source.bucket_regional_domain_name}",
+                  "origin_id": "${local.s3_origin_id}",
+                  "s3_origin_config": [
+                    {
+                      "origin_access_identity": "${aws_cloudfront_origin_access_identity.origin_access_identity.cloudfront_access_identity_path}"
+                    }
+                  ]
+                }
+              ],
+              "restrictions": [
+                {
+                  "geo_restriction": [
+                    {
+                      "restriction_type": "none"
+                    }
+                  ]
+                }
+              ],
+              "viewer_certificate": [
+                {
+                  "acm_certificate_arn": "${var.acm_certificate.arn}",
+                  "ssl_support_method": "sni-only"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket_policy.cloudfront"
+          },
+          "result": {
+            "resource": "aws_s3_bucket_policy.cloudfront",
+            "type": "aws_s3_bucket_policy",
+            "attributes": {
+              "bucket": "${aws_s3_bucket.source.id}",
+              "policy": "${data.aws_iam_policy_document.cloudfront_s3_access.json}"
+            }
+          }
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_cloudfront_origin_access_identity.origin_access_identity"
+          },
+          "result": {
+            "resource": "aws_cloudfront_origin_access_identity.origin_access_identity",
+            "type": "aws_cloudfront_origin_access_identity",
+            "attributes": {}
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_versioning"
+          },
+          "result": []
+        }
+      ]
+    },
+    {
+      "test_id": "TC05",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-04",
+      "expected": "PASS",
+      "predicted": "FAIL",
+      "correct": false,
+      "reason": "The business context says users upload files to this bucket and no other copy exists, so the versioning policy applies. The bucket has no inline versioning configuration, and no separate aws_s3_bucket_versioning resource is present in the configuration.",
+      "evidence": "aws_s3_bucket.source has no versioning block; the listed resources contain no aws_s3_bucket_versioning resource. The policy says missing versioning configuration violates the requirement when applicable.",
+      "turns": 8,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-04"
+          },
+          "result": [
+            {
+              "policy_id": "S3-04",
+              "topic": "Bucket versioning for irreplaceable data",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket stores data that cannot be reproduced from another source, such as user uploaded files. Does not apply to build output, static site files, or other data that can be regenerated.",
+              "description": "S3 buckets storing irreplaceable data must have versioning enabled.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_versioning"
+                ],
+                "condition": "aws_s3_bucket_versioning sets status = Enabled, or the bucket has an inline versioning block with enabled = true (older provider syntax).",
+                "if_missing": "No versioning configuration violates the policy when it applies."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_s3_bucket.source",
+            "aws_cloudfront_distribution.s3",
+            "aws_s3_bucket_policy.cloudfront",
+            "aws_cloudfront_origin_access_identity.origin_access_identity"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.source"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.source",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "bucket": "${var.app_slug}",
+              "force_destroy": true,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name}\"})}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "baseline",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "UNKNOWN",
+      "correct": false,
+      "reason": "The policy applies only when the bucket is not intended to serve public content. The available configuration does not establish whether this bucket is intentionally public; its name and static-file settings are not sufficient to determine business intent.",
+      "evidence": "The bucket has acl = \"public-read\". No aws_s3_bucket_public_access_block resource appears in the listed resources.",
+      "turns": 7,
+      "tools_used": [
+        "get_cloud_policy",
+        "list_resources",
+        "inspect_resource",
+        "get_cloud_policy",
+        "list_resources",
+        "get_cloud_policy"
+      ],
+      "read_context": false,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_public_access_block"
+          },
+          "result": []
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "test_id": "TC06",
+      "mode": "context_aware",
+      "category": "context_dependent",
+      "policy_id": "S3-01",
+      "expected": "FAIL",
+      "predicted": "PASS",
+      "correct": false,
+      "reason": "The business context identifies this bucket as static files for the web application, which can be rebuilt from source and is intended to be public. S3-01 does not apply to buckets intended to serve public content.",
+      "evidence": "Business context says the web application consists of static files built from source on every release; the bucket has acl = public-read.",
+      "turns": 6,
+      "tools_used": [
+        "get_cloud_policy",
+        "inspect_resource",
+        "read_business_context",
+        "list_resources",
+        "get_cloud_policy",
+        "inspect_resource"
+      ],
+      "read_context": true,
+      "trace": [
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "S3-01"
+          },
+          "result": [
+            {
+              "policy_id": "S3-01",
+              "topic": "Bucket public access",
+              "resource_type": "aws_s3_bucket",
+              "context_dependent": true,
+              "applies_when": "The bucket is not intended to serve public content. Does not apply to a bucket the business context describes as intentionally public, such as public website assets or public media.",
+              "description": "S3 buckets that are not meant to be public must block public access.",
+              "check": {
+                "related_resources": [
+                  "aws_s3_bucket_public_access_block",
+                  "aws_s3_bucket_acl",
+                  "aws_s3_bucket_policy"
+                ],
+                "condition": "An aws_s3_bucket_public_access_block for the bucket sets block_public_acls, block_public_policy, ignore_public_acls, and restrict_public_buckets to true, and no ACL (inline acl or aws_s3_bucket_acl) grants public-read or public-read-write.",
+                "if_missing": "No public access block and no public ACL or policy: treat as UNKNOWN, because account level settings outside the file may apply."
+              }
+            }
+          ]
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_business_context",
+          "args": {},
+          "result": {
+            "available": true,
+            "context": "# Business context\n\nKnow Me is a consumer application, available as a mobile app and a web app, that sells paid premium subscriptions through the Apple App Store. This environment is the live production system used by paying customers.\n\nRequirements:\n\n- The API and web app must stay available. Outages directly affect paying subscribers.\n- The database stores customer accounts and subscription records. It must never be reachable from the public internet.\n- Users upload their own files to the app. These files are private to the user who uploaded them and must not be publicly accessible. No other copy of them exists, so they cannot be recovered if they are deleted or overwritten.\n- The web application is a set of static files that the deployment pipeline builds from source code on every release. It can be rebuilt from source at any time.\n- The API is intentionally available to anyone on the internet over HTTPS, because the mobile and web apps call it directly."
+          }
+        },
+        {
+          "tool": "list_resources",
+          "args": {},
+          "result": [
+            "aws_wafregional_web_acl_association.lb",
+            "aws_wafregional_web_acl.api",
+            "aws_wafregional_rule.api_hosts",
+            "aws_wafregional_byte_match_set.api_host",
+            "aws_security_group_rule.db_in_api",
+            "aws_security_group_rule.api_out_db",
+            "aws_s3_bucket.static",
+            "random_string.db_password",
+            "random_string.django_secret_key",
+            "aws_ssm_parameter.db_admin_password",
+            "aws_ssm_parameter.db_password",
+            "aws_ssm_parameter.django_secret_key",
+            "aws_iam_role_policy_attachment.api_s3",
+            "aws_iam_policy.api_s3",
+            "aws_iam_role_policy_attachment.api_ses",
+            "aws_iam_policy.api_ses"
+          ]
+        },
+        {
+          "tool": "get_cloud_policy",
+          "args": {
+            "query": "aws_s3_bucket_public_access_block"
+          },
+          "result": []
+        },
+        {
+          "tool": "inspect_resource",
+          "args": {
+            "resource_id": "aws_s3_bucket.static"
+          },
+          "result": {
+            "resource": "aws_s3_bucket.static",
+            "type": "aws_s3_bucket",
+            "attributes": {
+              "acl": "public-read",
+              "bucket": "${var.app_slug}-static",
+              "force_destroy": false,
+              "tags": "${merge(var.base_tags, {\"Name\": \"${var.app_name} Static Files\"})}",
+              "cors_rule": [
+                {
+                  "allowed_methods": [
+                    "GET"
+                  ],
+                  "allowed_origins": [
+                    "*"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
