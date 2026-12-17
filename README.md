@@ -1,5 +1,4 @@
 # ClouditAI
-# ClouditAI
 
 ## Project Overview
 
